@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Bill #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 no-print"><a class="back-link" href="{{ url_for('orders') }}">← Back to order history</a><button class="btn btn-outline-secondary" type="button" onclick="window.print()">Print bill</button></div>
+<section class="content-card bill-sheet">
+  <div class="d-flex justify-content-between flex-wrap gap-3 border-bottom pb-4 mb-4"><div><p class="eyebrow mb-2">SAFFRON RESTAURANT</p><h1 class="h2 mb-1">Order bill #{{ order.id }}</h1><div class="text-secondary">{{ order.order_date }}</div></div><div class="text-md-end"><span class="category-pill">PAID / RECORDED</span><p class="text-secondary small mt-2 mb-0">Restaurant Management System</p></div></div>
+  <div class="mb-4"><p class="eyebrow mb-1">CUSTOMER</p><strong>{{ order.customer_name }}</strong><div class="text-secondary">{{ order.phone }}{% if order.email %} · {{ order.email }}{% endif %}</div></div>
+  <div class="table-responsive"><table class="table"><thead><tr><th>Item</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Amount</th></tr></thead><tbody>
+    {% for item in items %}<tr><td>{{ item.name }}</td><td class="text-end">${{ "%.2f"|format(item.unit_price) }}</td><td class="text-end">{{ item.quantity }}</td><td class="text-end">${{ "%.2f"|format(item.line_total) }}</td></tr>{% endfor %}
+  </tbody><tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end fs-5">${{ "%.2f"|format(order.total) }}</th></tr></tfoot></table></div>
+  <p class="text-secondary small mt-4 mb-0">Thank you for dining with us.</p>
+</section>
+{% endblock %}

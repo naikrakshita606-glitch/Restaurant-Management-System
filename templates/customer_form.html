@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="form-page"><a class="back-link" href="{{ url_for('customers') }}">← Back to customers</a><section class="content-card mt-3"><p class="eyebrow mb-2">CUSTOMER DIRECTORY</p><h1 class="h3 mb-4">{{ title }}</h1>
+  <form method="post">
+    <div class="mb-3"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" maxlength="100" value="{{ request.form.get('name', customer.name) }}" required></div>
+    <div class="mb-3"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" maxlength="20" value="{{ request.form.get('phone', customer.phone) }}" required></div>
+    <div class="mb-4"><label class="form-label" for="email">Email <span class="text-secondary">(optional)</span></label><input class="form-control" id="email" name="email" type="email" maxlength="120" value="{{ request.form.get('email', customer.email) }}"></div>
+    <button class="btn btn-primary" type="submit">Save changes</button> <a class="btn btn-outline-secondary" href="{{ url_for('customers') }}">Cancel</a>
+  </form>
+</section></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Order history{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><p class="eyebrow mb-2">SALES</p><h1>Order history</h1><p class="text-secondary mb-0">Review past orders and open a bill for its details.</p></div><a class="btn btn-primary" href="{{ url_for('new_order') }}">＋ Create an order</a></div>
+<section class="content-card">
+  {% if orders %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th class="text-end">Total</th></tr></thead><tbody>
+    {% for order in orders %}<tr><td><a class="order-link" href="{{ url_for('order_detail', order_id=order.id) }}">#{{ order.id }}</a></td><td>{{ order.name }}</td><td>{{ order.order_date }}</td><td>{{ order.item_count }}</td><td class="text-end fw-semibold">${{ "%.2f"|format(order.total) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><p class="mb-1">No orders recorded</p><span>Create your first order to see it here.</span></div>{% endif %}
+</section>
+{% endblock %}

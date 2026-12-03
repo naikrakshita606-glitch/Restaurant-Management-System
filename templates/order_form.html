@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Create an order{% endblock %}
+{% block content %}
+<div class="page-heading mb-4"><p class="eyebrow mb-2">NEW SALE</p><h1>Create an order</h1><p class="text-secondary mb-0">Choose a customer and add one or more dishes. The bill uses current menu prices.</p></div>
+{% if not customers or not foods %}<div class="alert alert-info">Before taking an order, add at least one customer and one food item. <a href="{{ url_for('customers') }}">Manage customers</a> · <a href="{{ url_for('foods') }}">Manage food items</a></div>{% endif %}
+<section class="content-card order-card"><form method="post" id="order-form">
+  <div class="mb-4"><label class="form-label" for="customer_id">Customer</label><select class="form-select" id="customer_id" name="customer_id" required><option value="">Choose a customer</option>{% for customer in customers %}<option value="{{ customer.id }}" {% if request.form.get('customer_id') == customer.id|string %}selected{% endif %}>{{ customer.name }} · {{ customer.phone }}</option>{% endfor %}</select></div>
+  <div class="section-heading"><div><h2>Dishes</h2><p class="small text-secondary mb-0">Add a different row for each dish.</p></div><button class="btn btn-outline-primary btn-sm" type="button" id="add-item">＋ Add dish</button></div>
+  <div id="order-items">
+    {% set row_count = request.form.getlist('food_id')|length %}
+    {% if row_count %}
+      {% for i in range(row_count) %}<div class="order-row row g-2 align-items-end mb-3"><div class="col-md-7"><label class="form-label">Food item</label><select class="form-select food-select" name="food_id" required><option value="">Choose a dish</option>{% for food in foods %}<option value="{{ food.id }}" data-price="{{ food.price }}" {% if request.form.getlist('food_id')[i] == food.id|string %}selected{% endif %}>{{ food.name }} — ${{ "%.2f"|format(food.price) }}</option>{% endfor %}</select></div><div class="col-7 col-md-3"><label class="form-label">Quantity</label><input class="form-control quantity-input" type="number" name="quantity" min="1" max="99" value="{{ request.form.getlist('quantity')[i] }}" required></div><div class="col-5 col-md-2"><button class="btn btn-outline-danger w-100 remove-item" type="button">Remove</button></div></div>{% endfor %}
+    {% else %}
+      <div class="order-row row g-2 align-items-end mb-3"><div class="col-md-7"><label class="form-label">Food item</label><select class="form-select food-select" name="food_id" required><option value="">Choose a dish</option>{% for food in foods %}<option value="{{ food.id }}" data-price="{{ food.price }}">{{ food.name }} — ${{ "%.2f"|format(food.price) }}</option>{% endfor %}</select></div><div class="col-7 col-md-3"><label class="form-label">Quantity</label><input class="form-control quantity-input" type="number" name="quantity" min="1" max="99" value="1" required></div><div class="col-5 col-md-2"><button class="btn btn-outline-danger w-100 remove-item" type="button">Remove</button></div></div>
+    {% endif %}
+  </div>
+  <div class="bill-preview d-flex justify-content-between align-items-center mt-4"><span>Estimated bill <small class="d-block text-secondary">Final total is calculated on the server.</small></span><strong id="bill-total">$0.00</strong></div>
+  <div class="mt-4"><button class="btn btn-primary" type="submit" {% if not customers or not foods %}disabled{% endif %}>Create order &amp; bill</button> <a class="btn btn-outline-secondary" href="{{ url_for('orders') }}">Cancel</a></div>
+</form></section>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const container = document.getElementById("order-items");
+    const template = container.querySelector(".order-row").cloneNode(true);
+    const addButton = document.getElementById("add-item");
+    const total = document.getElementById("bill-total");
+
+    function updateTotal() {
+      let sum = 0;
+      container.querySelectorAll(".order-row").forEach(function (row) {
+        const select = row.querySelector(".food-select");
+        const option = select.options[select.selectedIndex];
+        const price = option ? Number(option.dataset.price || 0) : 0;
+        const quantity = Number(row.querySelector(".quantity-input").value || 0);
+        sum += price * quantity;
+      });
+      total.textContent = "$" + sum.toFixed(2);
+    }
+
+    function bindRow(row) {
+      row.querySelectorAll("select, input").forEach(function (field) {
+        field.addEventListener("change", updateTotal);
+        field.addEventListener("input", updateTotal);
+      });
+      row.querySelector(".remove-item").addEventListener("click", function () {
+        if (container.querySelectorAll(".order-row").length > 1) {
+          row.remove();
+          updateTotal();
+        }
+      });
+    }
+
+    container.querySelectorAll(".order-row").forEach(bindRow);
+    addButton.addEventListener("click", function () {
+      const row = template.cloneNode(true);
+      row.querySelector(".food-select").selectedIndex = 0;
+      row.querySelector(".quantity-input").value = 1;
+      container.appendChild(row);
+      bindRow(row);
+      updateTotal();
+    });
+    updateTotal();
+  }());
+</script>
+{% endblock %}
